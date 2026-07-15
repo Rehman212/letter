@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For Fatima</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Parisienne&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#FBF3EC;
+    --paper-edge:#EFE2D6;
+    --blush:#E8B9BE;
+    --blush-deep:#D98E96;
+    --wine:#5C1A2E;
+    --gold:#C69A3E;
+    --ink:#3A2A28;
+    --ink-soft:#6b5650;
+  }
+  *{box-sizing:border-box;}
+  html,body{
+    margin:0; padding:0; height:100%;
+    background:
+      radial-gradient(circle at 20% 10%, #F6E3E5 0%, transparent 45%),
+      radial-gradient(circle at 85% 90%, #F1DCC9 0%, transparent 45%),
+      var(--paper);
+    font-family:'Cormorant Garamond', serif;
+    color:var(--ink);
+    overflow:hidden;
+  }
+  .stage{
+    position:relative;
+    width:100%;
+    height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .scene{
+    position:absolute;
+    inset:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .7s ease;
+    padding:24px;
+  }
+  .scene.active{
+    opacity:1;
+    pointer-events:auto;
+  }
+
+  .card{
+    position:relative;
+    width:100%;
+    max-width:460px;
+    background:var(--paper);
+    border-radius:14px;
+    box-shadow:0 25px 60px -20px rgba(92,26,46,0.35), 0 2px 8px rgba(92,26,46,0.08);
+    padding:42px 36px;
+    text-align:center;
+  }
+  .corner{
+    position:absolute;
+    width:26px; height:26px;
+    border-color:var(--gold);
+    opacity:.65;
+  }
+  .corner.tl{top:14px;left:14px;border-top:1.5px solid var(--gold);border-left:1.5px solid var(--gold);}
+  .corner.tr{top:14px;right:14px;border-top:1.5px solid var(--gold);border-right:1.5px solid var(--gold);}
+  .corner.bl{bottom:14px;left:14px;border-bottom:1.5px solid var(--gold);border-left:1.5px solid var(--gold);}
+  .corner.br{bottom:14px;right:14px;border-bottom:1.5px solid var(--gold);border-right:1.5px solid var(--gold);}
+
+  .eyebrow{
+    font-family:'Parisienne', cursive;
+    color:var(--blush-deep);
+    font-size:22px;
+    margin:0 0 6px;
+  }
+  h1.title{
+    font-family:'Playfair Display', serif;
+    font-style:italic;
+    font-weight:600;
+    font-size:clamp(30px,7vw,40px);
+    margin:0 0 10px;
+    color:var(--wine);
+  }
+  p.sub{
+    font-size:19px;
+    color:var(--ink-soft);
+    margin:0 0 28px;
+  }
+
+  /* Envelope */
+  .envelope-wrap{
+    width:210px;
+    max-width:70%;
+    margin:0 auto 30px;
+    cursor:pointer;
+    perspective:900px;
+  }
+  .envelope{
+    position:relative;
+    width:100%;
+    padding-top:64%;
+    background:linear-gradient(155deg, var(--blush) 0%, var(--blush-deep) 100%);
+    border-radius:6px;
+    box-shadow:0 14px 30px -10px rgba(92,26,46,0.4);
+  }
+  .flap{
+    position:absolute;
+    top:0; left:0; width:100%; height:58%;
+    background:linear-gradient(160deg, var(--blush-deep), #c77680);
+    clip-path:polygon(0 0, 100% 0, 50% 88%);
+    border-radius:6px 6px 0 0;
+    transform-origin:top center;
+    transition:transform .9s cubic-bezier(.6,-0.1,.3,1.3);
+    z-index:3;
+  }
+  .seal{
+    position:absolute;
+    top:38%; left:50%;
+    width:44px; height:44px;
+    transform:translate(-50%,-50%);
+    background:radial-gradient(circle at 35% 30%, #d9ae4a, var(--gold) 60%, #9c7620 100%);
+    border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Playfair Display', serif;
+    font-weight:600; font-style:italic;
+    color:#fffaf0;
+    font-size:19px;
+    box-shadow:0 4px 10px rgba(0,0,0,0.25);
+    z-index:4;
+    transition:transform .4s ease, opacity .4s ease;
+  }
+  .seal::after{
+    content:"";
+    position:absolute; inset:4px;
+    border:1px solid rgba(255,255,255,0.35);
+    border-radius:50%;
+  }
+  .envelope-wrap.opening .flap{
+    transform:rotateX(165deg);
+  }
+  .envelope-wrap.opening .seal{
+    transform:translate(-50%,-50%) scale(0);
+    opacity:0;
+  }
+  .letter-peek{
+    position:absolute;
+    left:8%; right:8%; bottom:6%;
+    height:0%;
+    background:var(--paper);
+    border-radius:3px;
+    box-shadow:0 2px 6px rgba(0,0,0,0.08);
+    transition:height .6s ease .3s, top .6s ease .3s;
+    z-index:2;
+  }
+  .envelope-wrap.opening .letter-peek{
+    height:70%;
+  }
+
+  .hint{
+    font-family:'Parisienne', cursive;
+    color:var(--blush-deep);
+    font-size:19px;
+  }
+  .arrow-nudge{
+    display:inline-block;
+    animation:nudge 1.6s ease-in-out infinite;
+  }
+  @keyframes nudge{
+    0%,100%{transform:translateY(0);}
+    50%{transform:translateY(5px);}
+  }
+
+  /* Letter scene */
+  .letter-title{
+    font-family:'Parisienne', cursive;
+    color:var(--gold);
+    font-size:22px;
+    margin:0 0 18px;
+  }
+  .letter-body{
+    text-align:left;
+    font-size:19px;
+    line-height:1.65;
+    color:var(--ink);
+    min-height:260px;
+  }
+  .letter-body p{ margin:0 0 14px; }
+  .cursor{
+    display:inline-block;
+    width:2px; height:1.1em;
+    background:var(--wine);
+    vertical-align:text-bottom;
+    animation:blink 0.9s step-start infinite;
+  }
+  @keyframes blink{ 50%{opacity:0;} }
+
+  .continue-btn{
+    margin-top:22px;
+    background:none;
+    border:1px solid var(--gold);
+    color:var(--wine);
+    font-family:'Cormorant Garamond', serif;
+    font-style:italic;
+    font-size:17px;
+    padding:9px 24px;
+    border-radius:999px;
+    cursor:pointer;
+    opacity:0;
+    transition:opacity .5s ease, background .3s ease, color .3s ease;
+  }
+  .continue-btn.show{ opacity:1; }
+  .continue-btn:hover{ background:var(--wine); color:var(--paper); }
+
+  /* Question scene */
+  .btn-row{
+    display:flex;
+    gap:16px;
+    justify-content:center;
+    align-items:center;
+    margin-top:8px;
+    position:relative;
+    min-height:60px;
+  }
+  .yes-btn{
+    background:var(--wine);
+    color:var(--paper);
+    border:none;
+    font-family:'Cormorant Garamond', serif;
+    font-size:19px;
+    font-style:italic;
+    padding:13px 34px;
+    border-radius:999px;
+    cursor:pointer;
+    box-shadow:0 8px 20px -8px rgba(92,26,46,0.6);
+    transition:transform .2s ease;
+  }
+  .yes-btn:hover{ transform:translateY(-2px) scale(1.03); }
+  .no-btn{
+    background:transparent;
+    color:var(--ink-soft);
+    border:1px solid #d8c9bd;
+    font-family:'Cormorant Garamond', serif;
+    font-size:17px;
+    padding:11px 22px;
+    border-radius:999px;
+    cursor:pointer;
+    position:relative;
+    transition:transform .15s ease;
+  }
+
+  /* Final scene */
+  .hearts{
+    font-size:22px;
+    color:var(--wine);
+    letter-spacing:8px;
+    margin-bottom:10px;
+  }
+  .final-title{
+    font-family:'Playfair Display', serif;
+    font-style:italic;
+    font-weight:600;
+    font-size:clamp(26px,6vw,32px);
+    color:var(--wine);
+    margin:0 0 12px;
+  }
+  .final-sub{
+    font-size:18px;
+    color:var(--ink-soft);
+    margin:0 0 20px;
+    line-height:1.5;
+  }
+  .final-sign{
+    font-family:'Parisienne', cursive;
+    color:var(--gold);
+    font-size:24px;
+  }
+
+  .petal{
+    position:fixed;
+    top:-30px;
+    width:14px; height:14px;
+    background:var(--blush-deep);
+    border-radius:0 60% 0 60%;
+    opacity:0.85;
+    z-index:50;
+    pointer-events:none;
+  }
+  @keyframes fall{
+    0%{ transform:translateY(0) rotate(0deg); opacity:0.9; }
+    100%{ transform:translateY(105vh) rotate(360deg); opacity:0; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration:0.01ms !important; transition-duration:0.01ms !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="stage">
+
+  <!-- Scene 1: Envelope -->
+  <section class="scene active" id="scene1">
+    <div class="card">
+      <span class="corner tl"></span><span class="corner tr"></span>
+      <span class="corner bl"></span><span class="corner br"></span>
+      <p class="eyebrow">for my love</p>
+      <h1 class="title">I love you, Fatima</h1>
+      <p class="sub">There's a letter waiting inside for you.</p>
+
+      <div class="envelope-wrap" id="envelope">
+        <div class="envelope">
+          <div class="letter-peek"></div>
+          <div class="flap"></div>
+          <div class="seal">F</div>
+        </div>
+      </div>
+
+      <p class="hint">tap the envelope to open it <span class="arrow-nudge">&#8595;</span></p>
+    </div>
+  </section>
+
+  <!-- Scene 2: Letter -->
+  <section class="scene" id="scene2">
+    <div class="card">
+      <span class="corner tl"></span><span class="corner tr"></span>
+      <span class="corner bl"></span><span class="corner br"></span>
+      <p class="letter-title">a letter to my love</p>
+      <div class="letter-body" id="letterBody"></div>
+      <button class="continue-btn" id="continueBtn">continue</button>
+    </div>
+  </section>
+
+  <!-- Scene 3: Question -->
+  <section class="scene" id="scene3">
+    <div class="card">
+      <span class="corner tl"></span><span class="corner tr"></span>
+      <span class="corner bl"></span><span class="corner br"></span>
+      <h1 class="title" style="font-size:28px;">will you accept my love, Fatima?</h1>
+      <p class="sub" style="margin-bottom:32px;">Choose wisely — your heart already knows.</p>
+      <div class="btn-row" id="btnRow">
+        <button class="yes-btn" id="yesBtn">Yes</button>
+        <button class="no-btn" id="noBtn">No</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Scene 4: Final -->
+  <section class="scene" id="scene4">
+    <div class="card">
+      <span class="corner tl"></span><span class="corner tr"></span>
+      <span class="corner bl"></span><span class="corner br"></span>
+      <div class="hearts">&#9829; &#9829; &#9829;</div>
+      <h1 class="final-title">I knew it, my love.</h1>
+      <p class="final-sub">You've just made me the happiest person alive.<br>Thank you for choosing my heart, Fatima.</p>
+      <p class="final-sign">forever yours</p>
+    </div>
+  </section>
+
+</div>
+
+<script>
+  function showScene(id){
+    document.querySelectorAll('.scene').forEach(s=>s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+  }
+
+  // Scene 1 -> 2
+  const envelope = document.getElementById('envelope');
+  envelope.addEventListener('click', () => {
+    envelope.classList.add('opening');
+    setTimeout(() => {
+      showScene('scene2');
+      startTyping();
+    }, 750);
+  });
+
+  // Typewriter letter
+  const paragraphs = [
+    "My dearest Fatima,",
+    "I still remember the quiet way your name walked into my life — how ordinary days suddenly became ones I looked forward to.",
+    "Since then, you've been the calm in my mornings and the reason my evenings feel lighter. You've stood beside me through the easy days and the hard ones, and somehow made both feel like home.",
+    "I don't say this to fill a silence. I say it because it's simply true:",
+    "I love you — today more than yesterday, and, I suspect, a little less than tomorrow."
+  ];
+
+  let typingStarted = false;
+  function startTyping(){
+    if(typingStarted) return;
+    typingStarted = true;
+    const container = document.getElementById('letterBody');
+    const continueBtn = document.getElementById('continueBtn');
+    let pIndex = 0, cIndex = 0;
+
+    function typeNext(){
+      if(pIndex >= paragraphs.length){
+        const oldCursor = container.querySelector('.cursor');
+        if(oldCursor) oldCursor.remove();
+        continueBtn.classList.add('show');
+        return;
+      }
+      if(cIndex === 0){
+        const p = document.createElement('p');
+        p.innerHTML = '<span class="cursor"></span>';
+        container.appendChild(p);
+      }
+      const p = container.lastElementChild;
+      const text = paragraphs[pIndex];
+      const cursor = p.querySelector('.cursor');
+      cursor.insertAdjacentText('beforebegin', text[cIndex]);
+      cIndex++;
+      if(cIndex >= text.length){
+        pIndex++; cIndex = 0;
+        cursor.remove();
+        setTimeout(typeNext, 420);
+      } else {
+        setTimeout(typeNext, 26);
+      }
+    }
+    typeNext();
+  }
+
+  document.getElementById('continueBtn').addEventListener('click', () => {
+    showScene('scene3');
+  });
+
+  // Playful "No" button dodges
+  const noBtn = document.getElementById('noBtn');
+  const btnRow = document.getElementById('btnRow');
+  function dodge(){
+    const rowRect = btnRow.getBoundingClientRect();
+    const btnRect = noBtn.getBoundingClientRect();
+    const maxX = rowRect.width - btnRect.width - 8;
+    const maxY = 40;
+    const x = Math.random() * maxX - maxX/2;
+    const y = Math.random() * maxY - maxY/2;
+    noBtn.style.position = 'relative';
+    noBtn.style.left = x + 'px';
+    noBtn.style.top = y + 'px';
+  }
+  noBtn.addEventListener('mouseenter', dodge);
+  noBtn.addEventListener('touchstart', (e)=>{ e.preventDefault(); dodge(); }, {passive:false});
+
+  // Yes -> final scene + petals
+  document.getElementById('yesBtn').addEventListener('click', () => {
+    showScene('scene4');
+    dropPetals();
+  });
+
+  function dropPetals(){
+    const count = 26;
+    for(let i=0;i<count;i++){
+      setTimeout(() => {
+        const petal = document.createElement('div');
+        petal.className = 'petal';
+        petal.style.left = Math.random()*100 + 'vw';
+        const duration = 3 + Math.random()*2.5;
+        const hueShift = Math.random() > 0.5 ? '#D98E96' : '#C69A3E';
+        petal.style.background = hueShift;
+        petal.style.animation = `fall ${duration}s linear forwards`;
+        document.body.appendChild(petal);
+        setTimeout(() => petal.remove(), duration*1000 + 100);
+      }, i * 120);
+    }
+  }
+</script>
+</body>
+</html>
